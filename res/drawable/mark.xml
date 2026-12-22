@@ -1,0 +1,8 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Overlapping speech balloons, a leaf and a cut-out A. -->
+    <path android:fillColor="#78EACA" android:fillType="evenOdd"
+        android:pathData="M27,48 Q27,29 46,29 L64,29 L64,47 Q64,66 45,66 L38,66 L28,74 Q27,75 27,73 Z M34,58 L42.5,37 L48,37 L56.5,58 L51.2,58 L49.5,53.6 L40.8,53.6 L39.1,58 Z M42.3,49.5 L48,49.5 L45.1,41.9 Z"/>
+    <path android:fillColor="#B9BBFF" android:pathData="M68,44 L72,44 Q82,44 82,54 L82,78 Q82,80 80.5,79 L72,73 L55,73 Q49,73 47,70 Q68,69 68,47 Z"/>
+    <path android:fillColor="#101D2B" android:pathData="M60,65 Q71,59 76,50 Q74,62 60,65 Z"/>
+</vector>
