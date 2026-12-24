@@ -1,12 +1,15 @@
 package io.github.callmebakugo.leaftranslate;
 
 import android.annotation.SuppressLint;
+import android.app.AlertDialog;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.net.http.SslError;
+import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
 import android.webkit.*;
+import android.widget.EditText;
 
 import java.io.ByteArrayInputStream;
 import java.util.Collections;
@@ -14,6 +17,7 @@ import java.util.Collections;
 /** One site session. No native JavaScript bridge or external navigation. */
 final class Browser extends WebView {
     private final MainActivity screen;
+    private AlertDialog jsDialog;
     private boolean failed;
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -151,7 +155,57 @@ final class Browser extends WebView {
         }
     }
 
+    @Override public void destroy() {
+        if (jsDialog != null) jsDialog.dismiss();
+        super.destroy();
+    }
+
     private final class Chrome extends WebChromeClient {
+        // WebView's default JavaScript dialogs do not inherit the activity's secure flag.
+        private boolean showSecure(String url, AlertDialog.Builder builder, Runnable cancel) {
+            if (screen.isFinishing() || screen.isDestroyed()) {
+                cancel.run();
+                return true;
+            }
+            String host = page(url);
+            AlertDialog dialog = builder.setTitle(host == null ? "Web page" : host)
+                    .setOnCancelListener(d -> cancel.run()).create();
+            dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+            jsDialog = dialog;
+            dialog.setOnDismissListener(d -> { if (jsDialog == dialog) jsDialog = null; });
+            dialog.show();
+            return true;
+        }
+
+        @Override public boolean onJsAlert(WebView view, String url, String message, JsResult result) {
+            return showSecure(url, new AlertDialog.Builder(screen).setMessage(message)
+                    .setPositiveButton(android.R.string.ok, (d, which) -> result.confirm()), result::confirm);
+        }
+
+        @Override public boolean onJsConfirm(WebView view, String url, String message, JsResult result) {
+            return showSecure(url, new AlertDialog.Builder(screen).setMessage(message)
+                    .setPositiveButton(android.R.string.ok, (d, which) -> result.confirm())
+                    .setNegativeButton(android.R.string.cancel, (d, which) -> result.cancel()), result::cancel);
+        }
+
+        @Override public boolean onJsPrompt(WebView view, String url, String message,
+                                            String defaultValue, JsPromptResult result) {
+            EditText input = new EditText(screen);
+            input.setImportantForAutofill(IMPORTANT_FOR_AUTOFILL_NO);
+            input.setImportantForContentCapture(IMPORTANT_FOR_CONTENT_CAPTURE_NO);
+            input.setImeOptions(EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
+            input.setText(defaultValue);
+            return showSecure(url, new AlertDialog.Builder(screen).setMessage(message).setView(input)
+                    .setPositiveButton(android.R.string.ok, (d, which) -> result.confirm(input.getText().toString()))
+                    .setNegativeButton(android.R.string.cancel, (d, which) -> result.cancel()), result::cancel);
+        }
+
+        @Override public boolean onJsBeforeUnload(WebView view, String url, String message, JsResult result) {
+            return showSecure(url, new AlertDialog.Builder(screen).setMessage("Leave this page? Changes may be lost.")
+                    .setPositiveButton("Leave", (d, which) -> result.confirm())
+                    .setNegativeButton("Stay", (d, which) -> result.cancel()), result::cancel);
+        }
+
         @Override public boolean onConsoleMessage(ConsoleMessage message) {
             return true; // Do not forward site messages to Android logs.
         }

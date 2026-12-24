@@ -15,7 +15,9 @@ The Android package is `io.github.callmebakugo.leaftranslate`. See [the privacy 
 
 Choose the target language, then type, paste or use your keyboard’s dictation feature. Guest translation works without signing in. Before entering credentials, check that the app’s top bar shows **account.proton.me**.
 
-Tap the **speaker** to hear a completed text translation. Enable **⋮ → Auto-read translations** to hear each result while the screen stays open. Readback uses the preferred Android speech engine and requires an installed voice for the target language. The engine receives the translated text.
+Tap the **speaker** to hear a completed text translation. Enable **⋮ → Auto-read translations** to hear each result while the screen stays open.
+
+Leaf asks for consent before readback starts and whenever you enable auto-read. Consent ends when you leave the screen. Android may fall back to another speech engine if your preferred engine is unavailable. The selected engine receives the translated text. Leaf only uses voices marked as installed and offline for the target language.
 
 ## Privacy and limits
 
