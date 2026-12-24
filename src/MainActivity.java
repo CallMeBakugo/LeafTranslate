@@ -185,7 +185,8 @@ public final class MainActivity extends Activity {
             new AlertDialog.Builder(this).setTitle("Leaf Translate 1.0.0")
                 .setMessage("Unofficial app for Proton Translate. Proton runs the live site and processes translations online.\n\n"
                     + "Your sign-in and site storage stay separate from the browser. This app blocks known reporting paths and third-party cookies. Only choose a file you want to share with Proton.\n\n"
-                    + "Use your keyboard for dictation. Readback shares results with Android’s chosen speech engine. Screenshots, microphone access and downloads are disabled. To revoke a session, sign out on Proton before erasing this app’s data.")
+                    + "Use your keyboard for dictation. With your consent, readback sends translated text to the speech engine Android selects. Android may fall back to another engine if your preferred one is unavailable. "
+                    + "Screenshots, microphone access, and downloads are disabled. To revoke a session, sign out on Proton before erasing this app’s data.")
                 .setPositiveButton("Done", null).show();
             return true;
         });

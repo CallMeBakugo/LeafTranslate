@@ -70,9 +70,11 @@ final class Readback {
         }
         new AlertDialog.Builder(activity)
                 .setTitle(auto ? "Read translations automatically?" : "Read translation aloud?")
-                .setMessage("Android’s preferred speech engine will receive the translated text. Leaf only selects voices marked as installed and offline. Use an engine you trust.\n\n"
-                        + (auto ? "Each completed text translation will play until you leave this screen or turn auto-read off."
-                                : "Tap the speaker again to stop. You can enable auto-read in the menu."))
+                .setMessage("Android may fall back to another speech engine if your preferred engine is unavailable. "
+                        + "The selected engine will receive the translated text. Leaf only uses voices marked as installed and offline. "
+                        + "Continue only if you trust your installed speech engines.\n\n"
+                        + (auto ? "Allow this for each completed translation until you leave this screen or turn off auto-read?"
+                                : "Allow this when you tap the speaker until you leave this screen? Tap again to stop playback."))
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton(auto ? "Enable" : "Read aloud",
                         (dialog, which) -> begin(auto)).show();
