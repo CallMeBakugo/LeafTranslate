@@ -1,4 +1,12 @@
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/ink"/>
-    <foreground android:drawable="@drawable/mark"/>
+    <foreground>
+        <vector
+            android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+            <path android:fillColor="@color/hackerman_accent" android:fillType="evenOdd"
+                android:pathData="@string/mark_front"/>
+            <path android:fillColor="@color/hackerman_bubble" android:pathData="@string/mark_back"/>
+            <path android:fillColor="@color/ink" android:pathData="@string/mark_leaf"/>
+        </vector>
+    </foreground>
 </adaptive-icon>

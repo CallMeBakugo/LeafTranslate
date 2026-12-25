@@ -1,14 +1,66 @@
 <resources>
-    <color name="ink">#101D2B</color>
-    <style name="Leaf" parent="android:style/Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@color/ink</item>
+    <attr name="leafBackground" format="color"/>
+    <attr name="leafText" format="color"/>
+    <attr name="leafIcon" format="color"/>
+    <attr name="leafMark" format="color"/>
+    <attr name="leafBubble" format="color"/>
+    <attr name="leafRetryBackground" format="reference"/>
+
+    <style name="LeafBase" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">?attr/leafBackground</item>
         <item name="android:windowNoTitle">true</item>
-        <item name="android:colorAccent">#79E8C6</item>
-        <item name="android:colorControlHighlight">#3479E8C6</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
         <item name="android:windowLayoutInDisplayCutoutMode">always</item>
+    </style>
+
+    <style name="LeafDark" parent="LeafBase">
+        <item name="leafRetryBackground">?android:attr/selectableItemBackground</item>
+        <item name="android:colorBackground">?attr/leafBackground</item>
+        <item name="android:colorPrimary">?attr/leafBackground</item>
+        <item name="android:colorForeground">?attr/leafText</item>
+        <item name="android:textColorPrimary">?attr/leafText</item>
+        <item name="android:textColorSecondary">?attr/leafIcon</item>
+        <item name="android:textColorHighlight">?android:attr/colorControlHighlight</item>
+    </style>
+
+    <!-- Hackerman is also the static launcher and starting-window palette. -->
+    <color name="ink">#0B0C16</color>
+    <color name="hackerman_accent">#82FB9C</color>
+    <color name="hackerman_bubble">#7cf8f7</color>
+    <style name="Leaf" parent="LeafDark">
+        <item name="leafBackground">@color/ink</item>
+        <item name="leafText">#ddf7ff</item>
+        <item name="leafIcon">#b5c5db</item>
+        <item name="leafMark">@color/hackerman_accent</item>
+        <item name="leafBubble">@color/hackerman_bubble</item>
+        <item name="android:colorAccent">@color/hackerman_accent</item>
+        <item name="android:colorControlHighlight">#1f253a</item>
+        <item name="android:colorBackgroundFloating">#151828</item>
+    </style>
+
+    <!-- Preserve the original Material dark defaults and translucent control highlight. -->
+    <style name="LeafGreen" parent="LeafBase">
+        <item name="leafRetryBackground">@android:drawable/list_selector_background</item>
+        <item name="leafBackground">#101D2B</item>
+        <item name="leafText">#EDF3FB</item>
+        <item name="leafIcon">#E0E9F4</item>
+        <item name="leafMark">#78EACA</item>
+        <item name="leafBubble">#B9BBFF</item>
+        <item name="android:colorAccent">#79E8C6</item>
+        <item name="android:colorControlHighlight">#3479E8C6</item>
+    </style>
+
+    <style name="LeafCatppuccin" parent="LeafDark">
+        <item name="leafBackground">#1e1e2e</item>
+        <item name="leafText">#cdd6f4</item>
+        <item name="leafIcon">#bac2de</item>
+        <item name="leafMark">#cba6f7</item>
+        <item name="leafBubble">?android:attr/colorAccent</item>
+        <item name="android:colorAccent">#89b4fa</item>
+        <item name="android:colorControlHighlight">#45475a</item>
+        <item name="android:colorBackgroundFloating">#313244</item>
     </style>
 </resources>

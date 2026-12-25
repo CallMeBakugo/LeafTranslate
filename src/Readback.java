@@ -224,9 +224,9 @@ final class Readback {
         }
     }
 
-    private void updateButton() {
-        speaker.setImageResource(playing ? R.drawable.stop : R.drawable.speak);
-        speaker.setColorFilter(playing || automatic ? 0xff79e8c6 : 0xffe0e9f4);
+    void updateButton() {
+        speaker.setImageDrawable(activity.getDrawable(playing ? R.drawable.stop : R.drawable.speak));
+        speaker.setColorFilter(activity.color(playing || automatic ? android.R.attr.colorAccent : R.attr.leafIcon));
         String label = playing ? "Stop reading" : automatic ? "Read again, auto-read on" : "Read translation aloud";
         speaker.setContentDescription(label);
         speaker.setTooltipText(label);

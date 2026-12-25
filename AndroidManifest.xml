@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="io.github.callmebakugo.leaftranslate"
-    android:versionCode="1" android:versionName="1.0.0">
+    android:versionCode="3" android:versionName="1.2.0">
     <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="37"/>
     <uses-permission android:name="android.permission.INTERNET"/>
     <queries>

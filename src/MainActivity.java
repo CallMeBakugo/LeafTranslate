@@ -9,6 +9,7 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.Insets;
 import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -26,6 +27,26 @@ import static android.view.ViewGroup.LayoutParams.MATCH_PARENT;
 import static android.view.ViewGroup.LayoutParams.WRAP_CONTENT;
 
 public final class MainActivity extends Activity {
+    private enum Palette {
+        HACKERMAN("hackerman", "Hackerman", R.style.Leaf),
+        GREEN("green", "Green", R.style.LeafGreen),
+        CATPPUCCIN("catppuccin", "Catppuccin", R.style.LeafCatppuccin);
+
+        final String key, label;
+        final int style;
+
+        Palette(String key, String label, int style) {
+            this.key = key;
+            this.label = label;
+            this.style = style;
+        }
+
+        static Palette from(String key) {
+            for (Palette option : values()) if (option.key.equals(key)) return option;
+            return HACKERMAN;
+        }
+    }
+
     private static final int FILE = 71;
     private static final String[] IMAGES = {"image/jpeg", "image/png", "image/webp"};
     private static final String[] DOCUMENTS = {"application/pdf",
@@ -36,13 +57,18 @@ public final class MainActivity extends Activity {
     private Readback speech;
     private TextView origin, status;
     private FrameLayout frame;
-    private LinearLayout cover;
+    private Palette palette;
+    private LinearLayout root, cover;
+    private ImageView mark, logo;
+    private ImageButton speaker, refresh, more;
     private Button retry;
     private ValueCallback<Uri[]> pending;
     private String[] accepted;
 
     @SuppressWarnings("deprecation") // setDecorFitsSystemWindows still needed on Android 11–14.
     @Override public void onCreate(Bundle unused) {
+        palette = Palette.from(getPreferences(MODE_PRIVATE).getString("theme", null));
+        setTheme(palette.style);
         super.onCreate(unused);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         if (Build.VERSION.SDK_INT < 35) getWindow().setDecorFitsSystemWindows(false);
@@ -51,9 +77,8 @@ public final class MainActivity extends Activity {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                     android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::back);
         }
-        LinearLayout root = new LinearLayout(this);
+        root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(getColor(R.color.ink));
         root.setOnApplyWindowInsetsListener((view, window) -> {
             Insets edges = window.getInsets(WindowInsets.Type.systemBars()
                     | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
@@ -62,23 +87,24 @@ public final class MainActivity extends Activity {
         });
         LinearLayout bar = new LinearLayout(this);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        ImageView mark = new ImageView(this);
-        mark.setImageResource(R.drawable.mark);
+        mark = new ImageView(this);
         bar.addView(mark, dp(48), dp(48));
-        origin = text(14, 0xffedf3fb);
+        origin = text(14);
         origin.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         origin.setTextDirection(View.TEXT_DIRECTION_LTR);
         origin.setSingleLine();
         origin.setEllipsize(TextUtils.TruncateAt.END);
         bar.addView(origin, new LinearLayout.LayoutParams(0, WRAP_CONTENT, 1));
-        ImageButton speaker = action(R.drawable.speak, "Read translation aloud", v -> speech.tap());
+        speaker = action("Read translation aloud", v -> speech.tap());
         speech = new Readback(this, speaker);
         bar.addView(speaker, dp(48), dp(48));
-        bar.addView(action(R.drawable.refresh, "Reload", v -> {
+        refresh = action("Reload", v -> {
             if (browser == null || cover.isShown() || Browser.page(browser.getUrl()) == null) home();
             else browser.reload();
-        }), dp(48), dp(48));
-        bar.addView(action(R.drawable.more, "Leaf Translate options", this::menu), dp(48), dp(48));
+        });
+        bar.addView(refresh, dp(48), dp(48));
+        more = action("Leaf Translate options", this::menu);
+        bar.addView(more, dp(48), dp(48));
         root.addView(bar, MATCH_PARENT, WRAP_CONTENT);
         frame = new FrameLayout(this);
         root.addView(frame, new LinearLayout.LayoutParams(MATCH_PARENT, 0, 1));
@@ -87,24 +113,21 @@ public final class MainActivity extends Activity {
         cover.setOrientation(LinearLayout.VERTICAL);
         cover.setGravity(Gravity.CENTER);
         cover.setPadding(dp(30), 0, dp(30), 0);
-        cover.setBackgroundColor(getColor(R.color.ink));
         cover.setClickable(true);
-        ImageView logo = new ImageView(this);
-        logo.setImageResource(R.drawable.mark);
+        logo = new ImageView(this);
         cover.addView(logo, dp(112), dp(112));
-        status = text(17, 0xffedf3fb);
+        status = text(17);
         status.setGravity(Gravity.CENTER);
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         cover.addView(status, MATCH_PARENT, WRAP_CONTENT);
         retry = new Button(this);
         retry.setText("Open Translate");
         retry.setAllCaps(false);
-        retry.setTextColor(0xff79e8c6);
-        retry.setBackgroundResource(android.R.drawable.list_selector_background);
         retry.setOnClickListener(v -> home());
         cover.addView(retry, WRAP_CONTENT, WRAP_CONTENT);
         frame.addView(cover, MATCH_PARENT, MATCH_PARENT);
         setContentView(root);
+        applyColors();
         home();
     }
 
@@ -112,28 +135,70 @@ public final class MainActivity extends Activity {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
-    private TextView text(int sp, int color) {
+    private TextView text(int sp) {
         TextView view = new TextView(this);
         view.setTextSize(sp);
-        view.setTextColor(color);
         return view;
     }
 
-    private ImageButton action(int icon, String label, View.OnClickListener listener) {
+    private ImageButton action(String label, View.OnClickListener listener) {
         ImageButton action = new ImageButton(this);
-        TypedValue ripple = new TypedValue();
-        getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, ripple, true);
-        action.setBackgroundResource(ripple.resourceId);
-        action.setImageResource(icon);
         action.setContentDescription(label);
         action.setTooltipText(label);
         action.setOnClickListener(listener);
         return action;
     }
 
+    private TypedValue attribute(int attr) {
+        TypedValue value = new TypedValue();
+        getTheme().resolveAttribute(attr, value, true);
+        return value;
+    }
+
+    int color(int attr) {
+        return attribute(attr).data;
+    }
+
+    // Rebind existing views so the WebView, file picker, and readback session stay intact.
+    private void applyColors() {
+        int background = color(R.attr.leafBackground);
+        getWindow().setBackgroundDrawable(new ColorDrawable(background));
+        root.setBackgroundColor(background);
+        cover.setBackgroundColor(background);
+        if (browser != null) browser.setBackgroundColor(background);
+        origin.setTextColor(color(R.attr.leafText));
+        status.setTextColor(color(R.attr.leafText));
+        retry.setTextColor(color(android.R.attr.colorAccent));
+        int ripple = attribute(android.R.attr.selectableItemBackgroundBorderless).resourceId;
+        for (ImageButton button : new ImageButton[]{speaker, refresh, more})
+            button.setBackground(getDrawable(ripple));
+        retry.setBackground(getDrawable(attribute(R.attr.leafRetryBackground).resourceId));
+        mark.setImageDrawable(getDrawable(R.drawable.mark));
+        logo.setImageDrawable(getDrawable(R.drawable.mark));
+        refresh.setImageDrawable(getDrawable(R.drawable.refresh));
+        more.setImageDrawable(getDrawable(R.drawable.more));
+        speech.updateButton();
+    }
+
+    private void chooseTheme() {
+        Palette[] options = Palette.values();
+        String[] labels = new String[options.length];
+        for (int i = 0; i < options.length; i++) labels[i] = options[i].label;
+        new AlertDialog.Builder(this).setTitle("Theme")
+                .setSingleChoiceItems(labels, palette.ordinal(), (dialog, which) -> {
+                    dialog.dismiss();
+                    if (palette == options[which]) return;
+                    palette = options[which];
+                    getPreferences(MODE_PRIVATE).edit().putString("theme", palette.key).apply();
+                    setTheme(palette.style);
+                    applyColors();
+                }).setNegativeButton("Cancel", null).show();
+    }
+
     private void home() {
         if (browser == null) {
             browser = new Browser(this);
+            browser.setBackgroundColor(color(R.attr.leafBackground));
             frame.addView(browser, 0, new FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT));
         }
         loading(Policy.TRANSLATE);
@@ -179,6 +244,10 @@ public final class MainActivity extends Activity {
                 });
         menu.getMenu().add("Return to Translate").setOnMenuItemClickListener(item -> {
             home();
+            return true;
+        });
+        menu.getMenu().add("Theme · " + palette.label).setOnMenuItemClickListener(item -> {
+            chooseTheme();
             return true;
         });
         menu.getMenu().add("Privacy & session").setOnMenuItemClickListener(item -> {
